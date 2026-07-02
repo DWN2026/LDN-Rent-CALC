@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en" class="antialiased">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>London Rent and Transit Cost Budgeting Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        /* Custom scrollbar for inner panels */
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 20px; }
+        .dark .custom-scrollbar::-webkit-scrollbar-thumb { background-color: #475569; }
+        
+        /* Smooth transitions */
+        .transition-all { transition-property: all; transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); transition-duration: 300ms; }
+    </style>
+</head>
+<body class="bg-zinc-100 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 min-h-screen p-4 md:p-8">
+
+    <div class="max-w-7xl mx-auto bg-white dark:bg-zinc-900 rounded-2xl shadow-xl overflow-hidden border border-zinc-200 dark:border-zinc-800">
+        
+        <!-- Header -->
+        <header class="bg-zinc-900 dark:bg-black text-white p-6 md:p-8 border-b border-zinc-800">
+            <h1 class="text-2xl md:text-3xl font-bold tracking-tight">London Rent and Transit Cost Budgeting Calculator</h1>
+            <p class="text-zinc-400 mt-2 text-sm md:text-base">A tool to help budget and plan your living and transit costs for the various areas inside and outside of the greater london area.</p>
+        </header>
+
+        <!-- Split Layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-0 divide-y lg:divide-y-0 lg:divide-x divide-zinc-200 dark:divide-zinc-800">
+            
+            <div class="p-6 md:p-8 lg:col-span-7 space-y-8 lg:max-h-[80vh] lg:overflow-y-auto custom-scrollbar">
+                
+                <!-- SECTION 1: Baseline & Household Setup -->
+                <section class="space-y-4">
+                    <h2 class="text-lg font-semibold border-b border-zinc-200 dark:border-zinc-800 pb-2">1. Current Location Baseline & Split</h2>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Current Rent (£/mo)</label>
+                            <input type="number" id="wembleyRent" value="1800" class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+                        
+                        <!-- Current Council Tax Engine -->
+                        <div class="space-y-2">
+                            <label class="block text-sm font-medium mb-1">Location & Council Tax</label>
+                            <div class="flex gap-2">
+                                <select id="currentBoroughSelect" class="w-1/2 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-lg px-2 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                                    <option value="custom">Custom / Out of London</option>
+                                    <optgroup label="Inner London">
+                                        <option value="168">Camden</option>
+                                        <option value="160">Greenwich</option>
+                                        <option value="158">Hackney</option>
+                                        <option value="116">Hammersmith and Fulham</option>
+                                        <option value="154">Islington</option>
+                                        <option value="125">Kensington and Chelsea</option>
+                                        <option value="160">Lambeth</option>
+                                        <option value="171">Lewisham</option>
+                                        <option value="146">Southwark</option>
+                                        <option value="140">Tower Hamlets</option>
+                                        <option value="80">Wandsworth</option>
+                                        <option value="81">Westminster</option>
+                                    </optgroup>
+                                    <optgroup label="Outer London">
+                                        <option value="178">Barking and Dagenham</option>
+                                        <option value="157">Barnet</option>
+                                        <option value="178">Bexley</option>
+                                        <option value="170" selected>Brent</option>
+                                        <option value="157">Bromley</option>
+                                        <option value="197">Croydon</option>
+                                        <option value="157">Ealing</option>
+                                        <option value="178">Enfield</option>
+                                        <option value="175">Haringey</option>
+                                        <option value="191">Harrow</option>
+                                        <option value="185">Havering</option>
+                                        <option value="154">Hillingdon</option>
+                                        <option value="158">Hounslow</option>
+                                        <option value="198">Kingston upon Thames</option>
+                                        <option value="163">Merton</option>
+                                        <option value="178">Redbridge</option>
+                                        <option value="188">Richmond upon Thames</option>
+                                        <option value="180">Sutton</option>
+                                        <option value="178">Waltham Forest</option>
+                                    </optgroup>
+                                </select>
+                                <select id="currentBandSelect" class="w-1/2 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-lg px-2 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none hidden">
+                                    <option value="0.67">Band A</option>
+                                    <option value="0.78">Band B</option>
+                                    <option value="0.89">Band C</option>
+                                    <option value="1.00" selected>Band D</option>
+                                    <option value="1.22">Band E</option>
+                                    <option value="1.44">Band F</option>
+                                </select>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-sm text-zinc-500">Tax Cost:</span>
+                                <div class="relative w-full">
+                                    <span class="absolute left-3 top-2 text-sm text-zinc-500">£</span>
+                                    <input type="number" id="currentTax" value="170" class="w-full bg-zinc-100 dark:bg-zinc-800 text-zinc-500 border border-zinc-300 dark:border-zinc-700 rounded-lg pl-7 pr-2 py-1 text-sm outline-none" readonly>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="pt-2">
+                        <label class="block text-sm font-medium mb-1">Current Joint Bills (£)</label>
+                        <input type="number" id="wembleyBills" value="150" class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+
+                    <div class="bg-blue-50 dark:bg-blue-900/20 rounded-xl p-4 border border-blue-100 dark:border-blue-800/30">
+                        <div class="flex items-center justify-between mb-2">
+                            <label class="text-sm font-semibold text-blue-900 dark:text-blue-300">Your Share of Joint Costs</label>
+                            <span id="splitDisplay" class="font-bold text-blue-700 dark:text-blue-400">50%</span>
+                        </div>
+                        <input type="range" id="splitSlider" min="0" max="100" value="50" class="w-full accent-blue-600">
+                        <p class="text-xs text-blue-700 dark:text-blue-400/70 mt-2">Partner automatically pays the remaining <span id="partnerSplitDisplay">50%</span>.</p>
+                    </div>
+                </section>
+
+                <!-- SECTION 2: Alternative Area Setup -->
+                <section class="space-y-4">
+                    <h2 class="text-lg font-semibold border-b border-zinc-200 dark:border-zinc-800 pb-2">2. New Location Setup</h2>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Prospective Rent (£/mo)</label>
+                            <input type="number" id="newRent" value="1100" class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+                        
+                        <!-- Council Tax Engine -->
+                        <div class="space-y-2">
+                            <label class="block text-sm font-medium mb-1">Location & Council Tax</label>
+                            <div class="flex gap-2">
+                                <select id="boroughSelect" class="w-1/2 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-lg px-2 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                                    <option value="custom">Custom / Out of London</option>
+                                    <optgroup label="Inner London">
+                                        <option value="168">Camden</option>
+                                        <option value="160">Greenwich</option>
+                                        <option value="158">Hackney</option>
+                                        <option value="116">Hammersmith and Fulham</option>
+                                        <option value="154">Islington</option>
+                                        <option value="125">Kensington and Chelsea</option>
+                                        <option value="160">Lambeth</option>
+                                        <option value="171">Lewisham</option>
+                                        <option value="146">Southwark</option>
+                                        <option value="140">Tower Hamlets</option>
+                                        <option value="80">Wandsworth</option>
+                                        <option value="81">Westminster</option>
+                                    </optgroup>
+                                    <optgroup label="Outer London">
+                                        <option value="178">Barking and Dagenham</option>
+                                        <option value="157">Barnet</option>
+                                        <option value="178">Bexley</option>
+                                        <option value="170">Brent</option>
+                                        <option value="157">Bromley</option>
+                                        <option value="197">Croydon</option>
+                                        <option value="157">Ealing</option>
+                                        <option value="178">Enfield</option>
+                                        <option value="175">Haringey</option>
+                                        <option value="191">Harrow</option>
+                                        <option value="185">Havering</option>
+                                        <option value="154">Hillingdon</option>
+                                        <option value="158">Hounslow</option>
+                                        <option value="198">Kingston upon Thames</option>
+                                        <option value="163">Merton</option>
+                                        <option value="178">Redbridge</option>
+                                        <option value="188">Richmond upon Thames</option>
+                                        <option value="180">Sutton</option>
+                                        <option value="178">Waltham Forest</option>
+                                    </optgroup>
+                                </select>
+                                <select id="bandSelect" class="w-1/2 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-lg px-2 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none hidden">
+                                    <option value="0.67">Band A</option>
+                                    <option value="0.78">Band B</option>
+                                    <option value="0.89">Band C</option>
+                                    <option value="1.00" selected>Band D</option>
+                                    <option value="1.22">Band E</option>
+                                    <option value="1.44">Band F</option>
+                                </select>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-sm text-zinc-500">Tax Cost:</span>
+                                <div class="relative w-full">
+                                    <span class="absolute left-3 top-2 text-sm text-zinc-500">£</span>
+                                    <input type="number" id="newTax" value="150" class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-lg pl-7 pr-2 py-1 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Utilities -->
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 pt-2">
+                        <div>
+                            <label class="block text-xs font-medium mb-1">Energy</label>
+                            <input type="number" id="billEnergy" value="120" class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3 py-1 text-sm outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium mb-1">Water</label>
+                            <input type="number" id="billWater" value="40" class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3 py-1 text-sm outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium mb-1">Internet</label>
+                            <input type="number" id="billInternet" value="30" class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3 py-1 text-sm outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium mb-1">Other</label>
+                            <input type="number" id="billOther" value="0" class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3 py-1 text-sm outline-none">
+                        </div>
+                    </div>
+                </section>
+
+                <section class="space-y-4">
+                    <h2 class="text-lg font-semibold border-b border-zinc-200 dark:border-zinc-800 pb-2">3. Transit & Commute Setup</h2>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        
+                        <!-- Your Commute -->
+                        <div class="bg-zinc-50 dark:bg-zinc-900/50 rounded-xl p-5 border border-zinc-200 dark:border-zinc-800 space-y-4 relative overflow-hidden">
+                            <div class="absolute top-0 left-0 w-1 h-full bg-blue-500"></div>
+                            <div class="flex items-center justify-between">
+                                <h3 class="font-bold text-blue-600 dark:text-blue-400">Your Commute</h3>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" id="youTeacher" checked class="w-4 h-4 text-blue-600 rounded border-gray-300">
+                                    <span class="text-xs font-medium">Teacher (39 wks)</span>
+                                </label>
+                            </div>
+
+                            <div class="space-y-2">
+                                <label class="block text-xs font-medium">Rail Network</label>
+                                <select id="youRail" class="w-full bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3 py-2 text-sm outline-none">
+                                    <option value="442">Greater Anglia (£442)</option>
+                                    <option value="400">Thameslink (£400)</option>
+                                    <option value="350">South Western (£350)</option>
+                                    <option value="320">GWR / Elizabeth (£320)</option>
+                                    <option value="300">TfL Z1-6 (£300)</option>
+                                    <option value="220">TfL Z1-4 (£220)</option>
+                                    <option value="custom">Custom...</option>
+                                    <option value="0">None (£0)</option>
+                                </select>
+                                <input type="number" id="youRailCustom" placeholder="Enter £/mo" class="w-full bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3 py-2 text-sm outline-none hidden mt-2">
+                            </div>
+
+                            <div class="space-y-2 pt-2 border-t border-zinc-200 dark:border-zinc-800">
+                                <label class="block text-xs font-medium">Folding Bike Purchase Price (£)</label>
+                                <input type="number" id="youBikePrice" value="2200" class="w-full bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3 py-2 text-sm outline-none">
+                                <select id="youBikeScheme" class="w-full bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3 py-2 text-sm outline-none mt-2">
+                                    <option value="c2w20">Cycle2Work (Basic Rate 20%)</option>
+                                    <option value="c2w40">Cycle2Work (Higher Rate 40%)</option>
+                                    <option value="12m">0% Finance (12 Months)</option>
+                                    <option value="24m">0% Finance (24 Months)</option>
+                                    <option value="owned">Already Owned (£0)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Partner Commute -->
+                        <div class="bg-zinc-50 dark:bg-zinc-900/50 rounded-xl p-5 border border-zinc-200 dark:border-zinc-800 space-y-4 relative overflow-hidden">
+                            <div class="absolute top-0 left-0 w-1 h-full bg-violet-500"></div>
+                            <div class="flex items-center justify-between">
+                                <h3 class="font-bold text-violet-600 dark:text-violet-400">Partner Commute</h3>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" id="partnerTeacher" class="w-4 h-4 text-violet-600 rounded border-gray-300">
+                                    <span class="text-xs font-medium">Teacher (39 wks)</span>
+                                </label>
+                            </div>
+
+                            <div class="space-y-2">
+                                <label class="block text-xs font-medium">Rail Network</label>
+                                <select id="partnerRail" class="w-full bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3 py-2 text-sm outline-none">
+                                    <option value="0">None / WFH (£0)</option>
+                                    <option value="442">Greater Anglia (£442)</option>
+                                    <option value="400">Thameslink (£400)</option>
+                                    <option value="350">South Western (£350)</option>
+                                    <option value="320">GWR / Elizabeth (£320)</option>
+                                    <option value="300">TfL Z1-6 (£300)</option>
+                                    <option value="220">TfL Z1-4 (£220)</option>
+                                    <option value="custom">Custom...</option>
+                                </select>
+                                <input type="number" id="partnerRailCustom" placeholder="Enter £/mo" class="w-full bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3 py-2 text-sm outline-none hidden mt-2">
+                            </div>
+
+                            <div class="space-y-2 pt-2 border-t border-zinc-200 dark:border-zinc-800">
+                                <label class="block text-xs font-medium">Folding Bike Purchase Price (£)</label>
+                                <input type="number" id="partnerBikePrice" value="0" class="w-full bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3 py-2 text-sm outline-none">
+                                <select id="partnerBikeScheme" class="w-full bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 rounded-lg px-3 py-2 text-sm outline-none mt-2">
+                                    <option value="owned">Already Owned (£0)</option>
+                                    <option value="c2w20">Cycle2Work (Basic Rate 20%)</option>
+                                    <option value="c2w40">Cycle2Work (Higher Rate 40%)</option>
+                                    <option value="12m">0% Finance (12 Months)</option>
+                                    <option value="24m">0% Finance (24 Months)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                    </div>
+                </section>
+            </div>
+
+            <div class="p-6 md:p-8 lg:col-span-5 bg-zinc-50 dark:bg-black/20 lg:max-h-[80vh] lg:overflow-y-auto custom-scrollbar flex flex-col justify-start space-y-8">
+                
+                <!-- KPI Section -->
+                <div>
+                    <h2 class="text-xl font-bold mb-4">Financial Outlook</h2>
+                    <div class="grid grid-cols-2 gap-3 mb-3">
+                        <div class="bg-blue-600 text-white rounded-xl p-4 shadow-md">
+                            <p class="text-blue-100 text-xs font-semibold uppercase tracking-wider mb-1">Your Savings</p>
+                            <p class="text-2xl font-bold" id="kpiYou">£0</p>
+                        </div>
+                        <div class="bg-violet-600 text-white rounded-xl p-4 shadow-md">
+                            <p class="text-violet-100 text-xs font-semibold uppercase tracking-wider mb-1">Partner Savings</p>
+                            <p class="text-2xl font-bold" id="kpiPartner">£0</p>
+                        </div>
+                    </div>
+                    <div class="bg-emerald-500 text-white rounded-xl p-4 shadow-md flex justify-between items-center">
+                        <div>
+                            <p class="text-emerald-100 text-xs font-semibold uppercase tracking-wider mb-1">Total Household Savings</p>
+                            <p class="text-3xl font-bold" id="kpiTotal">£0</p>
+                        </div>
+                        <div class="bg-white/20 p-3 rounded-full">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Custom Bar Chart Visualization -->
+                <div>
+                    <h3 class="text-sm font-semibold text-zinc-500 uppercase tracking-wider mb-4">Visual Comparison</h3>
+                    
+                    <!-- You Chart -->
+                    <div class="mb-6">
+                        <div class="flex justify-between text-xs font-medium mb-1">
+                            <span>Your Current Cost</span>
+                            <span id="chartWembleyYouLabel">£0</span>
+                        </div>
+                        <div class="w-full bg-zinc-200 dark:bg-zinc-800 rounded-full h-5 overflow-hidden flex">
+                            <div id="barWembleyYou" class="bg-zinc-400 dark:bg-zinc-600 h-full transition-all" style="width: 100%"></div>
+                        </div>
+
+                        <div class="flex justify-between text-xs font-medium mt-3 mb-1">
+                            <span class="text-blue-600 dark:text-blue-400">Your New Cost</span>
+                            <span id="chartNewYouLabel" class="text-blue-600 dark:text-blue-400">£0</span>
+                        </div>
+                        <div class="w-full bg-zinc-200 dark:bg-zinc-800 rounded-full h-5 overflow-hidden flex" id="barNewYouWrapper">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Partner Chart -->
+                    <div>
+                        <div class="flex justify-between text-xs font-medium mb-1">
+                            <span>Partner Current Cost</span>
+                            <span id="chartWembleyPartnerLabel">£0</span>
+                        </div>
+                        <div class="w-full bg-zinc-200 dark:bg-zinc-800 rounded-full h-5 overflow-hidden flex">
+                            <div id="barWembleyPartner" class="bg-zinc-400 dark:bg-zinc-600 h-full transition-all" style="width: 100%"></div>
+                        </div>
+
+                        <div class="flex justify-between text-xs font-medium mt-3 mb-1">
+                            <span class="text-violet-600 dark:text-violet-400">Partner New Cost</span>
+                            <span id="chartNewPartnerLabel" class="text-violet-600 dark:text-violet-400">£0</span>
+                        </div>
+                        <div class="w-full bg-zinc-200 dark:bg-zinc-800 rounded-full h-5 overflow-hidden flex" id="barNewPartnerWrapper">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Legend -->
+                    <div class="flex flex-wrap gap-3 mt-4 text-[10px] uppercase font-bold text-zinc-500">
+                        <div class="flex items-center gap-1"><div class="w-3 h-3 rounded bg-indigo-500"></div> Rent/Tax</div>
+                        <div class="flex items-center gap-1"><div class="w-3 h-3 rounded bg-amber-500"></div> Bills</div>
+                        <div class="flex items-center gap-1"><div class="w-3 h-3 rounded bg-rose-500"></div> Train</div>
+                        <div class="flex items-center gap-1"><div class="w-3 h-3 rounded bg-emerald-500"></div> Bike</div>
+                    </div>
+                </div>
+
+                <!-- Summary Text -->
+                <div class="bg-zinc-100 dark:bg-zinc-800 rounded-xl p-4 text-sm leading-relaxed border border-zinc-200 dark:border-zinc-700">
+                    <p id="summaryText">Adjust the inputs on the left to generate your custom financial insights.</p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements Configuration
+        const els = {
+            wembleyRent: document.getElementById('wembleyRent'),
+            currentBoroughSelect: document.getElementById('currentBoroughSelect'),
+            currentBandSelect: document.getElementById('currentBandSelect'),
+            currentTax: document.getElementById('currentTax'),
+            wembleyBills: document.getElementById('wembleyBills'),
+            splitSlider: document.getElementById('splitSlider'),
+            splitDisplay: document.getElementById('splitDisplay'),
+            partnerSplitDisplay: document.getElementById('partnerSplitDisplay'),
+            
+            newRent: document.getElementById('newRent'),
+            boroughSelect: document.getElementById('boroughSelect'),
+            bandSelect: document.getElementById('bandSelect'),
+            newTax: document.getElementById('newTax'),
+            billEnergy: document.getElementById('billEnergy'),
+            billWater: document.getElementById('billWater'),
+            billInternet: document.getElementById('billInternet'),
+            billOther: document.getElementById('billOther'),
+            
+            youTeacher: document.getElementById('youTeacher'),
+            youRail: document.getElementById('youRail'),
+            youRailCustom: document.getElementById('youRailCustom'),
+            youBikePrice: document.getElementById('youBikePrice'),
+            youBikeScheme: document.getElementById('youBikeScheme'),
+            
+            partnerTeacher: document.getElementById('partnerTeacher'),
+            partnerRail: document.getElementById('partnerRail'),
+            partnerRailCustom: document.getElementById('partnerRailCustom'),
+            partnerBikePrice: document.getElementById('partnerBikePrice'),
+            partnerBikeScheme: document.getElementById('partnerBikeScheme'),
+
+            kpiYou: document.getElementById('kpiYou'),
+            kpiPartner: document.getElementById('kpiPartner'),
+            kpiTotal: document.getElementById('kpiTotal'),
+            
+            chartWembleyYouLabel: document.getElementById('chartWembleyYouLabel'),
+            barWembleyYou: document.getElementById('barWembleyYou'),
+            chartNewYouLabel: document.getElementById('chartNewYouLabel'),
+            barNewYouWrapper: document.getElementById('barNewYouWrapper'),
+            
+            chartWembleyPartnerLabel: document.getElementById('chartWembleyPartnerLabel'),
+            barWembleyPartner: document.getElementById('barWembleyPartner'),
+            chartNewPartnerLabel: document.getElementById('chartNewPartnerLabel'),
+            barNewPartnerWrapper: document.getElementById('barNewPartnerWrapper'),
+            
+            summaryText: document.getElementById('summaryText')
+        };
+
+        // Utility Math Functions
+        const parseNum = (val) => parseFloat(val) || 0;
+        
+        const calculateBikeMonthly = (price, scheme) => {
+            if (scheme === 'owned') return 0;
+            if (scheme === 'c2w20') return (price * 0.8) / 12; // Approx 20% savings + minimal final fee
+            if (scheme === 'c2w40') return (price * 0.6) / 12; // Approx 40% savings + minimal final fee
+            if (scheme === '12m') return price / 12;
+            if (scheme === '24m') return price / 24;
+            return 0;
+        };
+
+        // Core Calculation Engine
+        function calculate() {
+            try {
+                // 1. Shared Baseline
+                const splitRatio = parseNum(els.splitSlider.value) / 100;
+                const partnerRatio = 1 - splitRatio;
+                
+                els.splitDisplay.innerText = `${Math.round(splitRatio * 100)}%`;
+                els.partnerSplitDisplay.innerText = `${Math.round(partnerRatio * 100)}%`;
+
+                const wembleyJointRent = parseNum(els.wembleyRent.value) || 0;
+                const wembleyJointTax = parseNum(els.currentTax.value) || 0;
+                const wembleyJointBills = parseNum(els.wembleyBills.value) || 0;
+                const wembleyJointTotal = wembleyJointRent + wembleyJointTax + wembleyJointBills;
+                
+                const baseYou = wembleyJointTotal * splitRatio;
+                const basePartner = wembleyJointTotal * partnerRatio;
+
+                // 2. New Area Shared Costs
+                const newRent = parseNum(els.newRent.value);
+                const newTax = parseNum(els.newTax.value);
+                const newBills = parseNum(els.billEnergy.value) + parseNum(els.billWater.value) + parseNum(els.billInternet.value) + parseNum(els.billOther.value);
+                
+                const newJointTotal = newRent + newTax + newBills;
+                const newJointRentTax = newRent + newTax;
+                
+                const newSharedYouRentTax = newJointRentTax * splitRatio;
+                const newSharedYouBills = newBills * splitRatio;
+                
+                const newSharedPartnerRentTax = newJointRentTax * partnerRatio;
+                const newSharedPartnerBills = newBills * partnerRatio;
+
+                // 3. Commute Calculations
+                // You
+                let youRailCost = els.youRail.value === 'custom' ? parseNum(els.youRailCustom.value) : parseNum(els.youRail.value);
+                if (els.youTeacher.checked) youRailCost *= 0.75; // 25% discount for 39 weeks
+                const youBikeCost = calculateBikeMonthly(parseNum(els.youBikePrice.value), els.youBikeScheme.value);
+                
+                // Partner
+                let partnerRailCost = els.partnerRail.value === 'custom' ? parseNum(els.partnerRailCustom.value) : parseNum(els.partnerRail.value);
+                if (els.partnerTeacher.checked) partnerRailCost *= 0.75;
+                const partnerBikeCost = calculateBikeMonthly(parseNum(els.partnerBikePrice.value), els.partnerBikeScheme.value);
+
+                // 4. Totals & Savings
+                const newTotalYou = newSharedYouRentTax + newSharedYouBills + youRailCost + youBikeCost;
+                const newTotalPartner = newSharedPartnerRentTax + newSharedPartnerBills + partnerRailCost + partnerBikeCost;
+
+                const saveYou = baseYou - newTotalYou;
+                const savePartner = basePartner - newTotalPartner;
+                const saveTotal = saveYou + savePartner;
+
+                // 5. Update UI Text
+                const formatMoney = (val) => `£${Math.round(val).toLocaleString()}`;
+                
+                els.kpiYou.innerText = formatMoney(saveYou);
+                els.kpiYou.className = `text-2xl font-bold ${saveYou >= 0 ? 'text-white' : 'text-rose-200'}`;
+                
+                els.kpiPartner.innerText = formatMoney(savePartner);
+                els.kpiPartner.className = `text-2xl font-bold ${savePartner >= 0 ? 'text-white' : 'text-rose-200'}`;
+                
+                els.kpiTotal.innerText = formatMoney(saveTotal);
+                
+                // 6. Update Charts (Relative Scaling)
+                const maxVal = Math.max(baseYou, newTotalYou, basePartner, newTotalPartner) || 1; // Prevent division by 0
+
+                // You Chart
+                els.chartWembleyYouLabel.innerText = formatMoney(baseYou);
+                els.barWembleyYou.style.width = `${(baseYou / maxVal) * 100}%`;
+                
+                els.chartNewYouLabel.innerText = formatMoney(newTotalYou);
+                els.barNewYouWrapper.innerHTML = `
+                    <div class="bg-indigo-500 h-full transition-all" style="width: ${(newSharedYouRentTax / maxVal) * 100}%"></div>
+                    <div class="bg-amber-500 h-full transition-all" style="width: ${(newSharedYouBills / maxVal) * 100}%"></div>
+                    <div class="bg-rose-500 h-full transition-all" style="width: ${(youRailCost / maxVal) * 100}%"></div>
+                    <div class="bg-emerald-500 h-full transition-all" style="width: ${(youBikeCost / maxVal) * 100}%"></div>
+                `;
+
+                // Partner Chart
+                els.chartWembleyPartnerLabel.innerText = formatMoney(basePartner);
+                els.barWembleyPartner.style.width = `${(basePartner / maxVal) * 100}%`;
+                
+                els.chartNewPartnerLabel.innerText = formatMoney(newTotalPartner);
+                els.barNewPartnerWrapper.innerHTML = `
+                    <div class="bg-indigo-500 h-full transition-all" style="width: ${(newSharedPartnerRentTax / maxVal) * 100}%"></div>
+                    <div class="bg-amber-500 h-full transition-all" style="width: ${(newSharedPartnerBills / maxVal) * 100}%"></div>
+                    <div class="bg-rose-500 h-full transition-all" style="width: ${(partnerRailCost / maxVal) * 100}%"></div>
+                    <div class="bg-emerald-500 h-full transition-all" style="width: ${(partnerBikeCost / maxVal) * 100}%"></div>
+                `;
+
+                // 7. Update Summary Insight
+                let insight = `By splitting costs <strong>${Math.round(splitRatio*100)}/${Math.round(partnerRatio*100)}</strong>, your current joint baseline is <strong>${formatMoney(wembleyJointTotal)}</strong>.<br><br>`;
+                
+                if (saveTotal >= 0) {
+                    insight += `Moving creates a net household gain of <strong class="text-emerald-600 dark:text-emerald-400">${formatMoney(saveTotal)}/mo</strong>. `;
+                    if (saveYou < 0) insight += `However, due to individual commute costs, <strong>you</strong> are losing ${formatMoney(Math.abs(saveYou))}/mo personally.`;
+                } else {
+                    insight += `This move creates a net household loss of <strong class="text-rose-600 dark:text-rose-400">${formatMoney(Math.abs(saveTotal))}/mo</strong>, largely driven by the ${formatMoney(youRailCost + partnerRailCost)} combined transit burden.`;
+                }
+
+                // Append the detailed breakdown
+                insight += `<div class="mt-4 border-t border-zinc-200 dark:border-zinc-700 pt-3">`;
+                insight += `<p class="font-semibold mb-2">New Location Monthly Breakdown:</p>`;
+                insight += `<ul class="space-y-2 text-[13px]">`;
+                insight += `<li><span class="font-semibold text-blue-600 dark:text-blue-400">You:</span> ${formatMoney(newSharedYouRentTax)} (Rent/Tax) + ${formatMoney(newSharedYouBills)} (Bills) + ${formatMoney(youRailCost + youBikeCost)} (Travel) = <strong>${formatMoney(newTotalYou)}</strong></li>`;
+                insight += `<li><span class="font-semibold text-violet-600 dark:text-violet-400">Partner:</span> ${formatMoney(newSharedPartnerRentTax)} (Rent/Tax) + ${formatMoney(newSharedPartnerBills)} (Bills) + ${formatMoney(partnerRailCost + partnerBikeCost)} (Travel) = <strong>${formatMoney(newTotalPartner)}</strong></li>`;
+                insight += `</ul></div>`;
+
+                els.summaryText.innerHTML = insight;
+
+            } catch (err) {
+                console.error("Calculation Error:", err);
+            }
+        }
+
+        // Logic for Council Tax Engine
+        function updateCouncilTax(type = 'new') {
+            const boroughEl = type === 'new' ? els.boroughSelect : els.currentBoroughSelect;
+            const bandEl = type === 'new' ? els.bandSelect : els.currentBandSelect;
+            const taxEl = type === 'new' ? els.newTax : els.currentTax;
+            
+            const boroughVal = boroughEl.value;
+            if (boroughVal === 'custom') {
+                bandEl.classList.add('hidden');
+                taxEl.readOnly = false;
+                taxEl.classList.remove('bg-zinc-100', 'text-zinc-500', 'dark:bg-zinc-800');
+            } else {
+                bandEl.classList.remove('hidden');
+                taxEl.readOnly = true;
+                taxEl.classList.add('bg-zinc-100', 'text-zinc-500', 'dark:bg-zinc-800');
+                
+                // Calculate
+                const baseD = parseNum(boroughVal);
+                const multiplier = parseNum(bandEl.value);
+                taxEl.value = Math.round(baseD * multiplier);
+            }
+            calculate();
+        }
+
+        // Logic for Custom Rail Inputs
+        function checkCustomRail() {
+            els.youRailCustom.classList.toggle('hidden', els.youRail.value !== 'custom');
+            els.partnerRailCustom.classList.toggle('hidden', els.partnerRail.value !== 'custom');
+            calculate();
+        }
+
+        // Attach Event Listeners to all inputs
+        document.querySelectorAll('input, select').forEach(input => {
+            if (input === els.boroughSelect || input === els.bandSelect) {
+                input.addEventListener('change', () => updateCouncilTax('new'));
+            } else if (input === els.currentBoroughSelect || input === els.currentBandSelect) {
+                input.addEventListener('change', () => updateCouncilTax('current'));
+            } else if (input === els.youRail || input === els.partnerRail) {
+                input.addEventListener('change', checkCustomRail);
+            } else {
+                input.addEventListener('input', calculate);
+                input.addEventListener('change', calculate);
+            }
+        });
+
+        // Initial Run
+        document.addEventListener('DOMContentLoaded', () => {
+            updateCouncilTax('current');
+            updateCouncilTax('new');
+            checkCustomRail();
+            calculate();
+        });
+
+    </script>
+</body>
+</html>
